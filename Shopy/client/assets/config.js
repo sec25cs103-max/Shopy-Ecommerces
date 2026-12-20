@@ -9,11 +9,19 @@
 //   };
 // })();
 
-// Shopy API configuration.
-// >>> CHANGE HERE: API_BASE_URL is your deployed Vercel backend (must end with /api). <<<
+// // Shopy API configuration.
+// // >>> CHANGE HERE: API_BASE_URL is your deployed Vercel backend (must end with /api). <<<
+// (() => {
+//   window.APP_CONFIG = {
+//     API_BASE_URL: "https://shopy-ecommerces.vercel.app/api",
+//     GOOGLE_CLIENT_ID: "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
+//   };
+// })();
+
 (() => {
+  const host = window.location.hostname === "localhost" ? "localhost" : "127.0.0.1";
   window.APP_CONFIG = {
-    API_BASE_URL: "https://shopy-ecommerces.vercel.app/api",
+    API_BASE_URL: `http://${host}:5000/api`,
     GOOGLE_CLIENT_ID: "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
   };
 })();
