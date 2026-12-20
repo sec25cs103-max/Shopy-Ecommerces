@@ -35,7 +35,7 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 
-// connect to MongoDB before handling any request
+// make sure MongoDB is connected before handling any request (needed on Vercel)
 app.use(async (req, res, next) => {
   try {
     await connectDB();
@@ -46,25 +46,35 @@ app.use(async (req, res, next) => {
   }
 });
 
-app.get("/", (req, res) =>
-  res.status(200).json({ message: "Backend running successfully ✅" })
-);
+app.get("/", (req, res) => {
+  res.status(200).json({ message: "Backend running successfully ✅" });
+});
 
+// ROUTES
 app.use("/api/user", userRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/product", productRoutes);
 app.use("/api/cart", cartRoutes);
 app.use("/api/order", orderRoutes);
 
+// global error handler
 app.use((err, req, res, next) => {
   const status = err.statusCode || 500;
-  res.status(status).json({ success: false, status, msg: err.message || "Internal Server Error" });
+  const msg = err.message || "Internal Server Error";
+  res.status(status).json({ success: false, status, msg });
 });
 
-// local development only
+// local development only: connect first, then start listening
 if (!process.env.VERCEL) {
   const PORT = process.env.PORT || 5000;
-  app.listen(PORT, () => console.log(`Server Running on PORT ${PORT}`));
+  connectDB()
+    .then(() => {
+      app.listen(PORT, () => console.log(`Server Running on PORT ${PORT}`));
+    })
+    .catch((err) => {
+      console.error("MongoDB connection error:", err.message);
+    });
 }
 
+// Vercel uses this export
 export default app;
