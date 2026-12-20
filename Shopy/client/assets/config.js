@@ -18,9 +18,17 @@
 //   };
 // })();
 
+// (() => {
+//   window.APP_CONFIG = {
+//     API_BASE_URL: "https://shopy-ecommerces.vercel.app/api",
+//     GOOGLE_CLIENT_ID: "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
+//   };
+// })();
+
+// Shopy API configuration (Netlify frontend -> Vercel backend via proxy)
 (() => {
   window.APP_CONFIG = {
-    API_BASE_URL: "https://shopy-ecommerces.vercel.app/api",
+    API_BASE_URL: "/api",
     GOOGLE_CLIENT_ID: "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
   };
 })();
