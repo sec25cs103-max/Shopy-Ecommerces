@@ -1,20 +1,183 @@
+
 const API = window.APP_CONFIG.API_BASE_URL.replace(/\/$/, "");
+
+// Common API request function
 async function request(path, options = {}) {
   let response;
-  try { response = await fetch(`${API}${path}`, { credentials: "include", ...options, headers: options.body instanceof FormData ? (options.headers || {}) : { "Content-Type": "application/json", ...(options.headers || {}) } }); }
-  catch (error) {
-    const reason = error && error.message ? ` Browser detail: ${error.message}` : "";
-    throw new Error(`Cannot reach the Shopy API at ${API}. Start the backend in the Server folder (npm run dev), make sure MongoDB is running, then refresh this page.${reason}`);
+
+  const isFormData = options.body instanceof FormData;
+
+  const headers = {
+    ...(isFormData ? {} : { "Content-Type": "application/json" }),
+    ...(options.headers || {})
+  };
+
+  try {
+    response = await fetch(`${API}${path}`, {
+      ...options,
+      headers,
+      credentials: "include"
+    });
+  } catch (error) {
+    console.error("API connection error:", error);
+
+    throw new Error(
+      `Cannot connect to the Shopy backend. Check whether the backend is running at ${API}.`
+    );
   }
-  let data = {}; try { data = await response.json(); } catch { }
-  if (!response.ok) throw new Error(data.msg || data.message || `Request failed (${response.status})`);
+
+  let data = {};
+
+  try {
+    data = await response.json();
+  } catch {
+    data = {};
+  }
+
+  if (!response.ok) {
+    console.error("API error:", response.status, data);
+
+    throw new Error(
+      data.msg ||
+      data.message ||
+      `Request failed with status ${response.status}`
+    );
+  }
+
   return data;
 }
+
+// Shopy API functions
 window.api = {
+
+  // Health check
   health: () => request("/health"),
-  signup: b => request('/auth/signup', { method: 'POST', body: JSON.stringify(b) }), signin: b => request('/auth/signin', { method: 'POST', body: JSON.stringify(b) }), google: b => request('/auth/google', { method: 'POST', body: JSON.stringify(b) }), signout: () => request('/user/signout', { method: 'POST' }),
-  products: p => request('/product' + (p ? '?' + new URLSearchParams(p) : '')), product: id => request('/product/' + id), categories: () => request('/product/categories/list'),
-  cart: () => request('/cart'), addCart: (productId, quantity = 1) => request('/cart/add', { method: 'POST', body: JSON.stringify({ productId, quantity }) }), updateCart: (productId, quantity) => request('/cart/update', { method: 'PUT', body: JSON.stringify({ productId, quantity }) }), removeCart: id => request('/cart/remove/' + id, { method: 'DELETE' }), clearCart: () => request('/cart/clear', { method: 'DELETE' }),
-  createOrder: b => request('/order', { method: 'POST', body: JSON.stringify(b) }), myOrders: () => request('/order/my-orders'), order: id => request('/order/' + id), cancelOrder: id => request('/order/cancel/' + id, { method: 'PUT' }),
-  createProduct: f => request('/product', { method: 'POST', body: f }), updateProduct: (id, f) => request('/product/' + id, { method: 'PUT', body: f }), deleteProduct: id => request('/product/' + id, { method: 'DELETE' }), allOrders: p => request('/order' + (p ? '?' + new URLSearchParams(p) : '')), updateOrderStatus: (id, status) => request('/order/status/' + id, { method: 'PUT', body: JSON.stringify({ status }) }), users: p => request('/user/getusers' + (p ? '?' + new URLSearchParams(p) : '')), getUser: id => request('/user/' + id), updateUser: (id, f) => request('/user/update/' + id, { method: 'PUT', body: f })
+
+  // Authentication
+  signup: (data) =>
+    request("/auth/signup", {
+      method: "POST",
+      body: JSON.stringify(data)
+    }),
+
+  signin: (data) =>
+    request("/auth/signin", {
+      method: "POST",
+      body: JSON.stringify(data)
+    }),
+
+  google: (data) =>
+    request("/auth/google", {
+      method: "POST",
+      body: JSON.stringify(data)
+    }),
+
+  signout: () =>
+    request("/user/signout", {
+      method: "POST"
+    }),
+
+  // Products
+  products: (params) =>
+    request(
+      "/product" +
+      (params ? "?" + new URLSearchParams(params) : "")
+    ),
+
+  product: (id) =>
+    request("/product/" + encodeURIComponent(id)),
+
+  categories: () =>
+    request("/product/categories/list"),
+
+  createProduct: (formData) =>
+    request("/product", {
+      method: "POST",
+      body: formData
+    }),
+
+  updateProduct: (id, formData) =>
+    request("/product/" + encodeURIComponent(id), {
+      method: "PUT",
+      body: formData
+    }),
+
+  deleteProduct: (id) =>
+    request("/product/" + encodeURIComponent(id), {
+      method: "DELETE"
+    }),
+
+  // Cart
+  cart: () =>
+    request("/cart"),
+
+  addCart: (productId, quantity = 1) =>
+    request("/cart/add", {
+      method: "POST",
+      body: JSON.stringify({ productId, quantity })
+    }),
+
+  updateCart: (productId, quantity) =>
+    request("/cart/update", {
+      method: "PUT",
+      body: JSON.stringify({ productId, quantity })
+    }),
+
+  removeCart: (id) =>
+    request("/cart/remove/" + encodeURIComponent(id), {
+      method: "DELETE"
+    }),
+
+  clearCart: () =>
+    request("/cart/clear", {
+      method: "DELETE"
+    }),
+
+  // Orders
+  createOrder: (data) =>
+    request("/order", {
+      method: "POST",
+      body: JSON.stringify(data)
+    }),
+
+  myOrders: () =>
+    request("/order/my-orders"),
+
+  order: (id) =>
+    request("/order/" + encodeURIComponent(id)),
+
+  cancelOrder: (id) =>
+    request("/order/cancel/" + encodeURIComponent(id), {
+      method: "PUT"
+    }),
+
+  allOrders: (params) =>
+    request(
+      "/order" +
+      (params ? "?" + new URLSearchParams(params) : "")
+    ),
+
+  updateOrderStatus: (id, status) =>
+    request("/order/status/" + encodeURIComponent(id), {
+      method: "PUT",
+      body: JSON.stringify({ status })
+    }),
+
+  // Users
+  users: (params) =>
+    request(
+      "/user/getusers" +
+      (params ? "?" + new URLSearchParams(params) : "")
+    ),
+
+  getUser: (id) =>
+    request("/user/" + encodeURIComponent(id)),
+
+  updateUser: (id, formData) =>
+    request("/user/update/" + encodeURIComponent(id), {
+      method: "PUT",
+      body: formData
+    })
 };
+
+console.log("Shopy API connected:", API);

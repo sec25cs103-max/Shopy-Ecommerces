@@ -1,32 +1,51 @@
+
 import express from "express";
+
 import {
   test,
   updateUser,
   deleteUser,
   signout,
   getUsers,
-  getUser,
+  getUser
 } from "../Controllers/userController.js";
+
 import { verifyToken } from "../Middleware/verifyUser.js";
+import { verifyAdmin } from "../Middleware/verifyAdmin.js";
 import upload from "../Middleware/multer.js";
 
 const router = express.Router();
 
 router.get("/test", test);
 
-// UPDATE PROFILE   ( protected + multer )
-router.put("/update/:userId", verifyToken, upload.single("profilePicture"), updateUser);
+// Update profile
+router.put(
+  "/update/:userId",
+  verifyToken,
+  upload.single("profilePicture"),
+  updateUser
+);
 
-// DELETE USER  ( protected )
-router.delete("/delete/:userId", verifyToken, deleteUser);
+// Delete user (admin only)
+router.delete(
+  "/delete/:userId",
+  verifyToken,
+  verifyAdmin,
+  deleteUser
+);
 
-// SIGNOUT  ( protected ) <-- you forgot this
+// Signout
 router.post("/signout", verifyToken, signout);
 
-// GET ALL USERS   ( only admin )
-router.get("/getusers", verifyToken, getUsers);
+// Get all users (admin only)
+router.get(
+  "/getusers",
+  verifyToken,
+  verifyAdmin,
+  getUsers
+);
 
-// GET ONE USER
+// Get one user
 router.get("/:userId", getUser);
 
 export default router;
