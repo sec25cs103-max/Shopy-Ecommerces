@@ -19,18 +19,21 @@ const allowedOrigins = [
   "http://127.0.0.1:5500",
   "http://localhost:5502",
   "http://127.0.0.1:5502",
-  "https://shopy-ecommerces-yoy5.netlify.app",
-  "https://shopy-ecommerces.vercel.app",
+  "https://shopy-ecommerces-yoy5.netlify.app"
 ];
 
-app.use(
-  cors({
-    origin: (origin, cb) => cb(null, !origin || allowedOrigins.includes(origin)),
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-  })
-);
+app.use(cors({
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error("CORS blocked: " + origin));
+    }
+  },
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"]
+}));
 
 app.use(express.json());
 app.use(cookieParser());

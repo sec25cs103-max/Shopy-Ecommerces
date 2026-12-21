@@ -3,156 +3,155 @@ import User from "../Models/userModel.js";
 import bcryptjs from "bcryptjs";
 import jwt from "jsonwebtoken";
 
-// Default cookie expiry if .env is missing the value
-const COOKIE_DAYS = process.env.COOKIE_EXPIRES_IN || 7;
+const COOKIE_DAYS = Math.max(1, Number(process.env.COOKIE_EXPIRES_IN || 7));
+const TOKEN_EXPIRES_IN = process.env.JWT_EXPIRES_IN || `${COOKIE_DAYS}d`;
 
-// Ensure JWT secret exists
-if (!process.env.JWT_SECRET_KEY) {
-  console.error("❌ ERROR: Missing JWT_SECRET_KEY in environment variables.");
-}
+const getCookieOptions = () => ({
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production" || process.env.VERCEL === "1",
+  // Frontend calls /api through a Netlify same-origin proxy, so Lax is enough
+  // and avoids relying on third-party cookies.
+  sameSite: "lax",
+  path: "/",
+  maxAge: COOKIE_DAYS * 24 * 60 * 60 * 1000,
+});
 
-//SIGNUP
+const createAuthToken = (user) => {
+  if (!process.env.JWT_SECRET_KEY) {
+    throw new Error("JWT_SECRET_KEY is missing from environment variables");
+  }
 
+  return jwt.sign(
+    { id: user._id.toString(), isAdmin: Boolean(user.isAdmin) },
+    process.env.JWT_SECRET_KEY,
+    { expiresIn: TOKEN_EXPIRES_IN }
+  );
+};
+
+const sendSignedInUser = (res, user) => {
+  const token = createAuthToken(user);
+  const { password, ...safeUser } = user.toObject
+    ? user.toObject()
+    : user._doc;
+
+  return res
+    .status(200)
+    .cookie("access_token", token, getCookieOptions())
+    .json({ success: true, ...safeUser });
+};
+
+// SIGNUP
 export const signup = async (req, res, next) => {
   try {
-    const { username, email, password } = req.body;
+    const { username, email, password } = req.body || {};
 
     if (!username || !email || !password) {
-      return res
-        .status(400)
-        .json({ success: false, message: "All fields are required" });
+      return res.status(400).json({
+        success: false,
+        message: "All fields are required",
+      });
     }
 
-    const hashedPassword = bcryptjs.hashSync(password, 10);
+    const existingUser = await User.findOne({
+      $or: [{ email: email.toLowerCase() }, { username }],
+    });
 
-    const newUser = new User({
+    if (existingUser) {
+      return res.status(409).json({
+        success: false,
+        message: "An account with that email or username already exists",
+      });
+    }
+
+    const hashedPassword = await bcryptjs.hash(password, 10);
+    const newUser = await User.create({
       username,
-      email,
+      email: email.toLowerCase(),
       password: hashedPassword,
     });
 
-    await newUser.save();
-
-    // Added return to stop further execution
-    return res.json({ success: true, message: "Signup successful" });
+    return res.status(201).json({
+      success: true,
+      message: "Signup successful. Please sign in.",
+      userId: newUser._id,
+    });
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };
 
-// 🟢 SIGNIN
-
+// SIGNIN
 export const signin = async (req, res, next) => {
-  const { email, password } = req.body;
-
-  if (!email || !password) {
-    return res
-      .status(400)
-      .json({ success: false, message: "All fields are required" });
-  }
-
   try {
-    const validUser = await User.findOne({ email });
+    const { email, password } = req.body || {};
+
+    if (!email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "All fields are required",
+      });
+    }
+
+    const validUser = await User.findOne({ email: email.toLowerCase() });
 
     if (!validUser) {
-      return res
-        .status(404)
-        .json({ success: false, message: "User not found" });
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
     }
 
-    const validPassword = bcryptjs.compareSync(password, validUser.password);
+    const validPassword = await bcryptjs.compare(password, validUser.password);
 
     if (!validPassword) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Invalid password" });
+      return res.status(400).json({
+        success: false,
+        message: "Invalid password",
+      });
     }
 
-    // Create JWT Token
-    const token = jwt.sign(
-      { id: validUser._id, isAdmin: validUser.isAdmin },
-      process.env.JWT_SECRET_KEY
-    );
-
-    const { password: pwd, ...rest } = validUser._doc;
-
-    return res
-      .status(200)
-      .cookie("access_token", token, {
-        httpOnly: true,
-        secure: true,
-        sameSite: "None",
-        expires: new Date(Date.now() + COOKIE_DAYS * 24 * 60 * 60 * 1000),
-      })
-      .json({ success: true, ...rest });
+    return sendSignedInUser(res, validUser);
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };
 
-// 🟢 GOOGLE AUTH
-
+// GOOGLE AUTH
 export const googleAuth = async (req, res, next) => {
-  const { email, name, googlePhotoUrl } = req.body;
-
   try {
-    const user = await User.findOne({ email });
+    const { email, name, googlePhotoUrl } = req.body || {};
 
-    // If user exists → login
-    if (user) {
-      const token = jwt.sign(
-        { id: user._id, isAdmin: user.isAdmin },
-        process.env.JWT_SECRET_KEY
-      );
-
-      const { password, ...rest } = user._doc;
-
-      return res
-        .status(200)
-        .cookie("access_token", token, {
-          httpOnly: true,
-          secure: true,
-          sameSite: "None",
-          expires: new Date(Date.now() + COOKIE_DAYS * 24 * 60 * 60 * 1000),
-        })
-        .json(rest);
+    if (!email || !name) {
+      return res.status(400).json({
+        success: false,
+        message: "Google account email and name are required",
+      });
     }
 
-    // Else → Create new Google user
-    const generatedPassword =
-      Math.random().toString(36).slice(-8) +
-      Math.random().toString(36).slice(-8);
+    let user = await User.findOne({ email: email.toLowerCase() });
 
-    const hashedPassword = bcryptjs.hashSync(generatedPassword, 10);
+    if (!user) {
+      const generatedPassword =
+        `${Math.random().toString(36).slice(-10)}${Math.random()
+          .toString(36)
+          .slice(-10)}`;
 
-    const newUser = new User({
-      username:
-        name.toLowerCase().split(" ").join("") +
-        Math.random().toString(9).slice(-4),
-      email,
-      password: hashedPassword,
-      profilePicture: googlePhotoUrl,
-    });
+      const hashedPassword = await bcryptjs.hash(generatedPassword, 10);
+      const baseUsername = name.toLowerCase().replace(/\s+/g, "");
+      const username = `${baseUsername}${Math.random()
+        .toString(10)
+        .slice(-4)}`;
 
-    await newUser.save();
+      user = await User.create({
+        username,
+        email: email.toLowerCase(),
+        password: hashedPassword,
+        profilePicture: googlePhotoUrl,
+      });
+    }
 
-    const token = jwt.sign(
-      { id: newUser._id, isAdmin: newUser.isAdmin },
-      process.env.JWT_SECRET_KEY
-    );
-
-    const { password, ...rest } = newUser._doc;
-
-    return res
-      .status(200)
-      .cookie("access_token", token, {
-        httpOnly: true,
-        secure: true,
-        sameSite: "None",
-        expires: new Date(Date.now() + COOKIE_DAYS * 24 * 60 * 60 * 1000),
-      })
-      .json(rest);
+    return sendSignedInUser(res, user);
   } catch (error) {
-    next(error);
+    return next(error);
   }
 };
