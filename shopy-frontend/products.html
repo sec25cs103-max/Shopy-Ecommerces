@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#171613" />
+    <meta
+      name="description"
+      content="Shopy — thoughtfully picked pieces for everyday living"
+    />
+    <title>Shop | Shopy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/style.css" />
+    <script src="assets/config.js" defer></script>
+    <script src="assets/api.js" defer></script>
+    <script src="assets/app.js" defer></script>
+    <script src="assets/pages.js" defer></script>
+  </head>
+  <body data-page="products">
+    <header id="site-header"></header>
+    <main>
+      <section class="page-hero">
+        <span class="eyebrow">THE SHOPY COLLECTION</span>
+        <h1>Find your <em>favourites.</em></h1>
+        <p>A considered collection of pieces for everyday living.</p>
+      </section>
+      <section class="container page-content">
+        <div class="shop-toolbar">
+          <div>
+            <span class="eyebrow">THE COLLECTION</span>
+            <p id="result-count">Browse all pieces</p>
+          </div>
+          <div class="filter-controls">
+            <input
+              id="search"
+              class="field"
+              placeholder="Search the collection…"
+              aria-label="Search products"
+            /><select id="category" class="field">
+              <option value="">All categories</option></select
+            ><select id="sort" class="field">
+              <option value="newest">Recently added</option>
+              <option value="price_asc">Price: low to high</option>
+              <option value="price_desc">Price: high to low</option>
+              <option value="oldest">Oldest first</option>
+            </select>
+            <input id="min-price" class="field price-field" type="number" min="0" inputmode="numeric" placeholder="Min ₹" aria-label="Minimum price" />
+            <input id="max-price" class="field price-field" type="number" min="0" inputmode="numeric" placeholder="Max ₹" aria-label="Maximum price" />
+            <button id="clear-filters" class="btn btn-outline compact" type="button" hidden>Clear</button>
+          </div>
+        </div>
+        <div id="products-grid" class="product-grid">
+          <div class="loading">Loading collection…</div>
+        </div>
+        <div class="load-more-wrap">
+          <button id="load-more" class="btn btn-outline" type="button" hidden>Load more pieces <span>↓</span></button>
+        </div>
+      </section>
+    </main>
+    <footer id="site-footer" class="site-footer"></footer>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

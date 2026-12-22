@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#171613" />
+    <meta
+      name="description"
+      content="Shopy — thoughtfully picked pieces for everyday living"
+    />
+    <title>My orders | Shopy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/style.css" />
+    <script src="assets/config.js" defer></script>
+    <script src="assets/api.js" defer></script>
+    <script src="assets/app.js" defer></script>
+    <script src="assets/pages.js" defer></script>
+  </head>
+  <body data-page="orders">
+    <header id="site-header"></header>
+    <main>
+      <section class="page-hero compact">
+        <span class="eyebrow">YOUR PURCHASES</span>
+        <h1>Order <em>history.</em></h1>
+        <p>Every order, all in one place.</p>
+      </section>
+      <section class="container page-content">
+        <div id="orders-list">
+          <div class="loading">Loading your orders…</div>
+        </div>
+      </section>
+    </main>
+    <footer id="site-footer" class="site-footer"></footer>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

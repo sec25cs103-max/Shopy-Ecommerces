@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#171613" />
+    <meta
+      name="description"
+      content="Shopy — thoughtfully picked pieces for everyday living"
+    />
+    <title>Create account | Shopy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/style.css" />
+    <script src="assets/config.js" defer></script>
+    <script src="assets/api.js" defer></script>
+    <script src="assets/app.js" defer></script>
+    <script src="assets/pages.js" defer></script>
+  </head>
+  <body data-page="signup">
+    <header id="site-header"></header>
+    <main class="auth-layout">
+      <div class="auth-art">
+        <img
+          src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1600&auto=format&fit=crop"
+          alt="Shopy store"
+        />
+        <div>
+          <span class="eyebrow">A BETTER EVERYDAY</span>
+          <h2>Make room for<br /><em>good things.</em></h2>
+        </div>
+      </div>
+      <form class="auth-card" id="auth-form">
+        <span class="eyebrow">JOIN THE SHOPY COMMUNITY</span>
+        <h1>Create <em>account.</em></h1>
+        <p>Your next favourite find is waiting.</p>
+        <div class="form-group">
+          <label>Username</label
+          ><input
+            class="field"
+            name="username"
+            required
+            minlength="3"
+            autocomplete="username"
+            placeholder="Choose a username"
+          />
+        </div>
+        <div class="form-group">
+          <label>Email address</label
+          ><input
+            class="field"
+            type="email"
+            name="email"
+            required
+            autocomplete="email"
+            placeholder="you@example.com"
+          />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="password-field">
+            <input
+              class="field"
+              id="signup-password"
+              type="password"
+              name="password"
+              required
+              minlength="6"
+              autocomplete="new-password"
+              placeholder="At least 6 characters"
+            /><button
+              type="button"
+              class="password-toggle"
+              data-toggle-password="signup-password"
+              aria-label="Show password"
+            >
+              Show
+            </button>
+          </div>
+          <small class="form-note">Use at least 6 characters.</small>
+        </div>
+        <button class="btn full-btn" type="submit">Create account ↗</button>
+        <p class="auth-switch">
+          Already have an account? <a href="signin.html">Sign in</a>
+        </p>
+      </form>
+    </main>
+    <footer id="site-footer" class="site-footer"></footer>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
