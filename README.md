@@ -2,7 +2,7 @@
 
 Shopy is a responsive ecommerce storefront with a static HTML/CSS/JavaScript frontend and an Express/MongoDB API. It includes customer shopping flows and an admin workspace for managing products, orders, customers, inventory, and reports.
 
-## Features
+## Features;
 
 - Browse, search, filter, sort, and view products
 - Create an account, sign in, and edit a customer profile
